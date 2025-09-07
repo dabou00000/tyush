@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title> Tyush - Conversation Game</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="game-header">
+            <h1><i class="fas fa-heart"></i> Tyush</h1>
+            <p class="subtitle">A fun conversation game to discover each other</p>
+        </header>
+
+        <div class="game-stats">
+            <div class="stat-item">
+                <i class="fas fa-question-circle"></i>
+                <span>Questions Asked: <span id="questions-asked">0</span></span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-star"></i>
+                <span>Score: <span id="score">0</span></span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-clock"></i>
+                <span>Time: <span id="timer">00:00</span></span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="question-card" id="question-card">
+                <div class="question-content">
+                    <h2 id="question-text">Ready to start? Click the button below!</h2>
+                    <div class="question-category" id="question-category"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="next-question">
+                    <i class="fas fa-arrow-right"></i>
+                    Get New Question
+                </button>
+                <button class="btn btn-secondary" id="skip-question">
+                    <i class="fas fa-forward"></i>
+                    Skip Question
+                </button>
+            </div>
+
+            <div class="answer-section" id="answer-section" style="display: none;">
+                <h3>Your Answer:</h3>
+                <textarea id="answer-input" placeholder="Share your thoughts..."></textarea>
+                <button class="btn btn-success" id="submit-answer">
+                    <i class="fas fa-check"></i>
+                    Submit Answer
+                </button>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-text">Progress: <span id="progress-percentage">0</span>%</p>
+            </div>
+        </div>
+
+        <div class="categories-section">
+            <h3>Question Categories</h3>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="personal">Personal</button>
+                <button class="category-btn" data-category="fun">Fun & Games</button>
+                <button class="category-btn" data-category="deep">Deep Thoughts</button>
+                <button class="category-btn" data-category="future">Future Dreams</button>
+                <button class="category-btn" data-category="random">Random</button>
+            </div>
+        </div>
+
+        <div class="online-section">
+            <h3>Play Online with Tyush</h3>
+            <div class="online-controls">
+                <button class="btn btn-primary" id="create-room">
+                    <i class="fas fa-plus"></i>
+                    Create New Room
+                </button>
+                <button class="btn btn-secondary" id="join-room">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Join Room
+                </button>
+            </div>
+            <div class="room-info" id="room-info" style="display: none;">
+                <p>Room ID: <span id="room-id"></span></p>
+                <p>Share this link with Tyush: <span id="room-link"></span></p>
+                <button class="btn btn-success" id="copy-link">
+                    <i class="fas fa-copy"></i>
+                    Copy Link
+                </button>
+            </div>
+        </div>
+
+        <div class="game-actions">
+            <button class="btn btn-warning" id="reset-game">
+                <i class="fas fa-redo"></i>
+                Reset Game
+            </button>
+            <button class="btn btn-info" id="show-stats">
+                <i class="fas fa-chart-bar"></i>
+                View Statistics
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="join-room-modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Join Room</h2>
+            <div class="join-form">
+                <label for="room-id-input">Enter Room ID:</label>
+                <input type="text" id="room-id-input" placeholder="Example: ABC123">
+                <button class="btn btn-primary" id="join-room-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Join
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="stats-modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Game Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <h3>Total Questions</h3>
+                    <p id="total-questions">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Questions Answered</h3>
+                    <p id="answered-questions">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Average Score</h3>
+                    <p id="average-score">0</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Time Played</h3>
+                    <p id="total-time">00:00</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
