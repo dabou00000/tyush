@@ -15,18 +15,10 @@ class ConversationGame {
             totalTime: 0
         };
         
-        // Multiplayer properties
-        this.roomId = null;
-        this.isHost = false;
-        this.players = [];
-        this.socket = null;
-        this.isOnline = false;
-        
         this.initializeQuestions();
         this.initializeEventListeners();
         this.updateDisplay();
         this.startTimer();
-        this.checkForRoomInURL();
     }
 
     initializeQuestions() {
@@ -113,12 +105,7 @@ class ConversationGame {
         addTouchSupport(document.getElementById('submit-answer'), () => this.submitAnswer());
         addTouchSupport(document.getElementById('reset-game'), () => this.resetGame());
         addTouchSupport(document.getElementById('show-stats'), () => this.showStats());
-        
-        // Online multiplayer buttons
-        addTouchSupport(document.getElementById('create-room'), () => this.createRoom());
-        addTouchSupport(document.getElementById('join-room'), () => this.showJoinModal());
-        addTouchSupport(document.getElementById('join-room-btn'), () => this.joinRoom());
-        addTouchSupport(document.getElementById('copy-link'), () => this.copyRoomLink());
+        addTouchSupport(document.getElementById('copy-question'), () => this.copyQuestion());
         
         // Category buttons
         document.querySelectorAll('.category-btn').forEach(btn => {
@@ -179,6 +166,9 @@ class ConversationGame {
     displayQuestion() {
         document.getElementById('question-text').textContent = this.currentQuestion.text;
         document.getElementById('question-category').textContent = this.currentQuestion.category;
+        
+        // Show copy button
+        document.getElementById('copy-question').style.display = 'flex';
         
         // Add animation
         const card = document.getElementById('question-card');
@@ -310,176 +300,71 @@ class ConversationGame {
     }
 
     showMessage(text, type = 'info') {
-        // Remove any existing messages first
-        const existingMessages = document.querySelectorAll('.notification-message');
-        existingMessages.forEach(msg => {
-            if (msg.parentNode) {
-                msg.parentNode.removeChild(msg);
-            }
-        });
-
-        // Create a temporary message element
-        const message = document.createElement('div');
-        message.className = 'notification-message';
-        message.textContent = text;
-        message.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: ${type === 'success' ? '#4CAF50' : '#2196F3'};
-            color: white;
-            padding: 15px 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            z-index: 10000;
-            font-weight: 500;
-            max-width: 300px;
-            word-wrap: break-word;
-            animation: slideIn 0.3s ease;
-        `;
-        
-        document.body.appendChild(message);
-        
-        // Auto remove after 3 seconds
-        setTimeout(() => {
-            if (message.parentNode) {
-                message.style.animation = 'slideOut 0.3s ease';
-                setTimeout(() => {
-                    if (message.parentNode) {
-                        document.body.removeChild(message);
-                    }
-                }, 300);
-            }
-        }, 3000);
-
-        // Add click to close functionality
-        message.addEventListener('click', () => {
-            if (message.parentNode) {
-                message.style.animation = 'slideOut 0.3s ease';
-                setTimeout(() => {
-                    if (message.parentNode) {
-                        document.body.removeChild(message);
-                    }
-                }, 300);
-            }
-        });
+        // Notifications disabled - no messages will be shown
+        return;
     }
 
-    // Multiplayer Methods
-    generateRoomId() {
-        return Math.random().toString(36).substring(2, 8).toUpperCase();
-    }
-
-    createRoom() {
-        this.roomId = this.generateRoomId();
-        this.isHost = true;
-        this.isOnline = true;
-        
-        // Show room info
-        document.getElementById('room-id').textContent = this.roomId;
-        document.getElementById('room-link').textContent = `${window.location.origin}${window.location.pathname}?room=${this.roomId}`;
-        document.getElementById('room-info').style.display = 'block';
-        
-        // Update URL
-        window.history.pushState({}, '', `?room=${this.roomId}`);
-        
-        this.showMessage(`Room created! Room ID: ${this.roomId}`, 'success');
-        this.simulateOnlineConnection();
-    }
-
-    showJoinModal() {
-        document.getElementById('join-room-modal').style.display = 'block';
-    }
-
-    joinRoom() {
-        const roomIdInput = document.getElementById('room-id-input').value.trim().toUpperCase();
-        
-        if (!roomIdInput) {
-            this.showMessage('Please enter a room ID!');
+    // Copy Question Method
+    copyQuestion() {
+        if (!this.currentQuestion) {
             return;
         }
         
-        this.roomId = roomIdInput;
-        this.isHost = false;
-        this.isOnline = true;
+        const questionText = this.currentQuestion.text;
         
-        // Update URL
-        window.history.pushState({}, '', `?room=${this.roomId}`);
-        
-        this.closeModal();
-        this.showMessage(`Joined room: ${this.roomId}`, 'success');
-        this.simulateOnlineConnection();
-    }
-
-    checkForRoomInURL() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const roomId = urlParams.get('room');
-        
-        if (roomId) {
-            this.roomId = roomId.toUpperCase();
-            this.isHost = false;
-            this.isOnline = true;
-            this.showMessage(`Joined room: ${this.roomId}`, 'success');
-            this.simulateOnlineConnection();
+        // Try to copy to clipboard
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(questionText).then(() => {
+                // Show temporary feedback
+                const copyBtn = document.getElementById('copy-question');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                copyBtn.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.background = '';
+                }, 2000);
+            }).catch(() => {
+                this.fallbackCopy(questionText);
+            });
+        } else {
+            this.fallbackCopy(questionText);
         }
     }
 
-    copyRoomLink() {
-        const roomLink = document.getElementById('room-link').textContent;
-        navigator.clipboard.writeText(roomLink).then(() => {
-            this.showMessage('Link copied!', 'success');
-        }).catch(() => {
-            // Fallback for older browsers
-            const textArea = document.createElement('textarea');
-            textArea.value = roomLink;
-            document.body.appendChild(textArea);
-            textArea.select();
+    fallbackCopy(text) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
             document.execCommand('copy');
-            document.body.removeChild(textArea);
-            this.showMessage('Link copied!', 'success');
-        });
-    }
-
-    simulateOnlineConnection() {
-        // Simulate online connection with localStorage for demo purposes
-        // In a real app, you would use WebSocket or Socket.IO
-        
-        // Store room data
-        localStorage.setItem('tyush_game_room', JSON.stringify({
-            roomId: this.roomId,
-            isHost: this.isHost,
-            players: this.players,
-            timestamp: Date.now()
-        }));
-        
-        // Simulate receiving messages from other players
-        this.startOnlineSync();
-    }
-
-    startOnlineSync() {
-        // Simulate real-time updates
-        setInterval(() => {
-            if (this.isOnline) {
-                this.syncWithOtherPlayers();
-            }
-        }, 2000);
-    }
-
-    syncWithOtherPlayers() {
-        // Simulate receiving data from other players
-        const roomData = localStorage.getItem('tyush_game_room');
-        if (roomData) {
-            const data = JSON.parse(roomData);
-            if (data.roomId === this.roomId && !this.isHost) {
-                // Simulate receiving updates from host
-                this.showMessage('Tyush is playing with you now! 🎉', 'success');
-            }
+            // Show temporary feedback
+            const copyBtn = document.getElementById('copy-question');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            copyBtn.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.style.background = '';
+            }, 2000);
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
         }
+        
+        document.body.removeChild(textArea);
     }
 
     closeModal() {
         document.getElementById('stats-modal').style.display = 'none';
-        document.getElementById('join-room-modal').style.display = 'none';
     }
 }
 
